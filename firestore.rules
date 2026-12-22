@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /reviews/{reviewId} {
+      // Avaliações públicas: qualquer visitante pode ler e criar.
+      allow read: if true;
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'stars','name','visit','topic','comment','createdAt'
+        ]) &&
+        request.resource.data.stars is int &&
+        request.resource.data.stars >= 1 &&
+        request.resource.data.stars <= 5 &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() >= 1 &&
+        request.resource.data.name.size() <= 50 &&
+        request.resource.data.comment is string &&
+        request.resource.data.comment.size() <= 1200 &&
+        request.resource.data.visit is string &&
+        request.resource.data.topic is string &&
+        request.resource.data.createdAt == request.time;
+      // Sem login, visitantes não podem editar nem apagar avaliações.
+      allow update, delete: if false;
+    }
+  }
+}
