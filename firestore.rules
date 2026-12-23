@@ -1,36 +1,42 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Assumed data model: reviews/{reviewId}
+    // Required fields: stars (integer 1-5), name (string, 1-50 chars),
+    // visit (one of the form's exact options), topic (one of the exact options),
+    // comment (string, 1-600 chars), createdAt (server timestamp).
+    // Review documents are public, append-only community content.
+
+    function hasReviewSchema(data) {
+      return data.keys().hasAll([
+          'stars', 'name', 'visit', 'topic', 'comment', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'stars', 'name', 'visit', 'topic', 'comment', 'createdAt'
+        ]);
+    }
+
+    function isValidReview(data) {
+      return hasReviewSchema(data) &&
+        data.stars is int && data.stars >= 1 && data.stars <= 5 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+        data.visit is string && data.visit in [
+          'Hoje', 'Nos últimos 7 dias', 'Nos últimos 30 dias', 'Há mais tempo'
+        ] &&
+        data.topic is string && data.topic in [
+          'Atendimento', 'Variedade de produtos', 'Preços e ofertas',
+          'Ambiente e organização', 'Entrega ou retirada', 'Experiência geral'
+        ] &&
+        data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 600 &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
     match /reviews/{reviewId} {
-      // Public visitor reviews are readable so the community can see them.
-      allow read: if true;
+      // The site displays community reviews without requiring sign-in.
+      allow get, list: if true;
 
-      // Visitors may submit a review, but cannot edit or remove one later.
-      allow create: if
-        request.resource.data.keys().hasOnly([
-          'stars', 'name', 'visit', 'topic', 'comment', 'createdAt'
-        ]) &&
-        request.resource.data.keys().hasAll([
-          'stars', 'name', 'visit', 'topic', 'comment', 'createdAt'
-        ]) &&
-        request.resource.data.stars is int &&
-        request.resource.data.stars >= 1 &&
-        request.resource.data.stars <= 5 &&
-        request.resource.data.name is string &&
-        request.resource.data.name.size() >= 1 &&
-        request.resource.data.name.size() <= 50 &&
-        request.resource.data.visit in [
-          'Hoje', 'Esta semana', 'Este mês', 'Há mais tempo'
-        ] &&
-        request.resource.data.topic in [
-          'Atendimento', 'Variedade', 'Preços', 'Organização',
-          'Caixas', 'Estacionamento', 'Outro'
-        ] &&
-        request.resource.data.comment is string &&
-        request.resource.data.comment.size() >= 1 &&
-        request.resource.data.comment.size() <= 1200 &&
-        request.resource.data.createdAt == request.time;
-
+      // Anyone may submit one valid review. Documents cannot be edited or removed.
+      allow create: if isValidReview(request.resource.data);
       allow update, delete: if false;
     }
   }
