@@ -1,24 +1,23 @@
-# Backend de avaliações Havan Catanduva — Firebase Firestore
+Havan Avaliações — configuração Firebase
 
-O HTML foi adaptado para ler e publicar avaliações em um banco compartilhado, com atualização em tempo real. Ainda é necessário ligar o site ao seu projeto Firebase; não é possível publicar no banco sem as chaves da sua conta.
+Projeto Firebase: havan-c7aa4
+App web: havan-avaliacoes-web
+Firestore: Standard, southamerica-east1 (São Paulo)
+Coleção: reviews
 
-## Configuração
-1. Entre em https://console.firebase.google.com/ e crie um projeto.
-2. No projeto, abra **Firestore Database** > **Criar banco de dados**. Para a localização, escolha uma região próxima, como `southamerica-east1` (São Paulo), se estiver disponível.
-3. Abra **Configurações do projeto** > **Seus apps** > adicionar app Web (`</>`). Copie o objeto `firebaseConfig`.
-4. No `index.html`, substitua os valores `COLE_SUA_API_KEY`, `SEU_PROJETO.firebaseapp.com`, `SEU_PROJECT_ID`, `SEU_SENDER_ID` e `SEU_APP_ID` pelos valores reais.
-5. No Firestore, abra **Regras** e cole o conteúdo de `firestore.rules`. Clique em **Publicar**.
-6. Hospede o `index.html` em HTTPS (GitHub Pages, Firebase Hosting ou outro host).
-7. Abra o site publicado em outro aparelho e envie uma avaliação para conferir se ela aparece em ambos.
+Arquivos
+- index.html: site responsivo ligado ao Firestore e atualizações em tempo real.
+- firestore.rules: permite leitura pública e criação validada; bloqueia update/delete.
+- README.md: visão geral e observações de segurança.
 
-## O que o backend faz
-- Guarda avaliações na coleção `reviews`.
-- Compartilha notas, comentários, tema e data com todos os visitantes.
-- Atualiza a lista e média em tempo real.
-- Regras permitem leitura e criação com validação dos campos; bloqueiam edição e exclusão anônimas.
+Ativação das avaliações
+O banco foi criado em modo produção, portanto está fechado por padrão. Para ativar os envios e a leitura no site, publique firestore.rules no Console Firebase > Firestore Database > Regras. A publicação libera leitura pública das avaliações e criação pública de avaliações que respeitem os campos e limites das regras. Nomes/apelidos e comentários ficam visíveis a qualquer visitante. Sem autenticação não há garantia de uma avaliação por pessoa nem proteção completa contra spam. Visitantes não podem editar ou excluir documentos.
 
-## Limitações e proteção
-- Sem login, não é possível garantir que uma avaliação veio de uma pessoa única; visitantes podem enviar várias.
-- Regras básicas não bloqueiam spam sofisticado. Para um site público robusto, acrescente Firebase App Check, moderação/admin e/ou autenticação, além de limites anti-spam.
-- Não é um canal oficial da Havan. Não colete dados pessoais desnecessários.
-- O Firebase pode exigir configuração de faturamento em recursos avançados; Firestore tem plano gratuito com limites.
+Configuração cliente
+A configuração web Firebase já está incluída em index.html. ApiKey e appId são identificadores públicos do SDK do Firebase; não são chaves de conta de serviço. Nunca publique chave privada ou arquivo de credenciais de administrador.
+
+Hospedagem
+O repositório contém um site estático pronto para GitHub Pages ou Firebase Hosting, mas esta etapa não habilitou hospedagem pública. Depois de habilitar o Firebase Hosting, defina a pasta pública como . (raiz) e publique index.html. O projeto está no plano Spark. Não configure backups programados pagos.
+
+Este é um espaço independente, não operado nem endossado pela Havan. Evite coletar dados pessoais desnecessários.
+
