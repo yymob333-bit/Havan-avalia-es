@@ -15,7 +15,7 @@ Site independente para compartilhar experiências de visita à loja Havan de Cat
 
 O site é estático e pode ser hospedado no Firebase Hosting. A configuração web do Firebase está no HTML; a chave de API e o identificador do app são identificadores públicos do SDK cliente. Não coloque chaves de conta de serviço no site.
 
-Antes de aceitar avaliações reais, publique as regras de `firestore.rules` no projeto Havan. As regras permitem leitura pública e envio público validado, pois o site não tem autenticação. Visitantes não podem editar nem apagar avaliações. Isso não identifica usuários únicos nem impede spam sofisticado; adicione Firebase App Check, autenticação e moderação antes de divulgar em grande escala.
+As regras de `firestore.rules` estão ativas no projeto Havan. Elas permitem leitura pública e envio público validado, pois o site não tem autenticação. Visitantes não podem editar nem apagar avaliações. Isso não identifica usuários únicos nem impede spam sofisticado; adicione Firebase App Check, autenticação e moderação antes de divulgar em grande escala.
 
 ## Observação
 
